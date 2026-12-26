@@ -9,6 +9,7 @@ Your notes stay in [Obsidian](https://obsidian.md) vaults organized with [Johnny
 | Component | Role | Status |
 |---|---|---|
 | [`plugins/knowledge`](plugins/knowledge) | Claude Code plugin with six `memory-*` skills | Available |
+| [`templates/vaults`](templates/vaults) | Two empty Obsidian vaults, ready to copy: global memory and company | Available |
 | `knowledge search` | Search the vaults from a terminal | Planned |
 | `knowledge mcp` | Give the same search to agents over MCP | Planned |
 

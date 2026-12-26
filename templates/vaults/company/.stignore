@@ -1,0 +1,15 @@
+// Git
+/.git
+
+// Obsidian workspace
+/.obsidian/workspace.json
+/.obsidian/workspace-mobile.json
+/.obsidian/workspaces.json
+
+// Obsidian trash
+/.trash
+
+// Operating systems
+Thumbs.db
+desktop.ini
+.DS_Store

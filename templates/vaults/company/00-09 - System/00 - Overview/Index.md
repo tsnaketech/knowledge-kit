@@ -1,0 +1,103 @@
+# Index — COMPANY_NAME
+
+Vault of the company COMPANY_NAME. Organized with Johnny.Decimal.
+
+## Structure
+
+- `00-09 - System`: how the vault works.
+  - `00 - Overview`: this note and the overview of the vault.
+    - [[Tree Structure]]: folder tree of the vault, generated with `Template Tree Structure` (Templater).
+  - `01 - Inbox`: notes to sort.
+  - `02 - Templates`: note templates (Templater syntax) — Project, Roadmap, ADR (`32`), Meeting (`61`), Review (`63`), Decision (`64`), Session (`82`), Handoff (`83`), Lesson (`84`), Solution (`85`), Rejected Approach (`86`).
+  - `03 - Attachments`: attachments.
+- `10-19 - Strategy`: strategy.
+  - `10 - Overview`: strategic summary (one-pager, lean canvas).
+  - `11 - Vision & Objectives`: purpose, ambition, dated objectives and OKRs.
+  - `12 - Business Model`: revenue streams, costs, channels, partners.
+  - `13 - Services & Pricing`: offers, services, prices, discounts.
+  - `14 - Market Research`: target customers, needs, competitors, market size.
+  - `15 - Roadmap`: stages, milestones, priorities.
+  - `16 - Brand Identity`: name, logo, colors, tone and message.
+- `20-29 - Product`: what is being built.
+  - `20 - Overview`: product overview (product sheet, scope).
+  - `21 - Requirements`: needs, specs, user stories.
+  - `22 - Features`: one note per feature (purpose, rules, state).
+  - `23 - UX & Design`: user journeys, mockups, design system.
+  - `24 - User Feedback`: feedback, interviews, user tests. The market goes in `14`.
+  - `25 - Releases`: versions, changelog, release notes.
+  - `26 - Documentation`: user and support documentation.
+- `30-39 - Engineering`: how the product is built and operated.
+  - `30 - Overview`: global diagram, technical glossary, onboarding.
+  - `31 - Architecture`: components, flows, diagrams.
+  - `32 - Decisions`: ADRs, named `ADR-0001 Title`.
+  - `33 - Stack`: technologies, dependencies and project-specific choices.
+  - `34 - Infrastructure & DevOps`: hosting, environments, CI/CD, automation.
+  - `35 - Data`: data model, database schemas, migrations.
+  - `36 - Security`: authentication, permissions, secret management (never the secrets themselves).
+  - `37 - Runbooks`: operations, incidents, diagnostics.
+  - `39 - Research & Development`: POCs, spikes, benchmarks.
+  - Code conventions live in the repo, not here.
+- `40-49 - Growth`: making the product known and selling it.
+  - `40 - Overview`: overview of the area (marketing plan, acquisition strategy).
+  - `41 - Launch`: launch plan, waitlist, beta, announcement.
+  - `42 - Content & Social`: articles, newsletter, social networks, editorial calendar.
+  - `43 - Website & SEO`: website, landing pages, search ranking.
+  - `44 - Campaigns`: advertising, emailing, results per campaign.
+  - `45 - Sales`: sales process, demos, objections, scripts. No client or prospect data: it goes in a CRM.
+  - `46 - Analytics`: funnel, acquisition, conversion, retention.
+  - `47 - Partnerships`: partners, affiliates, integrations.
+  - `48 - Customer Success`: customer onboarding and retention actions.
+  - Brand identity stays in `16 - Brand Identity`.
+- `50-59 - Operations`: running the company.
+  - `50 - Overview`: overview of operations.
+  - `51 - Legal & Compliance`: terms of service, privacy, GDPR, licenses, trademarks.
+  - `52 - Finance & Accounting`: budget, actual costs, revenue, accounting. Assumptions go in `12`, prices in `13`.
+  - `53 - Processes`: recurring procedures (support, invoicing, administration).
+  - `54 - Clients`: standard contracts and framework of the client relationship. Personal data goes in a CRM.
+  - `55 - Suppliers`: suppliers, contractors and their contracts.
+  - `56 - Tools & Subscriptions`: subscriptions, domains, costs, due dates, never credentials. Technical choices stay in `33 - Stack`.
+  - `57 - Risk Management`: identified risks, measures, follow-up.
+  - `58 - Human Resources`: team, freelancers, partners.
+- `60-69 - Log`: what happened, dated and in chronological order.
+  - `60 - Overview`: overview of the area.
+  - `61 - Meetings`: minutes, named `2026-12-18 Weekly sync`.
+  - `62 - Journal`: dated work notes, named `2026-12-18`.
+  - `63 - Reviews`: reviews and retrospectives, named `Weekly Review 2026-W51`, `Monthly Review 2026-12`, `Quarterly Review 2026-Q4`, `Annual Review 2026`, `Retro 2026-12-20 Title`.
+  - `64 - Decision Log`: non-technical decisions, named `DEC-0001 Title` (context, options, decision, consequences). Technical decisions remain ADRs in `32`.
+- `70-79 - Projects`: what has a beginning and an end.
+  - `70 - Overview`: `Project Index` and `Project Portfolio.base`.
+  - `71 - Internal Projects`: the company's internal projects.
+  - `72 - Client Projects`: assignments for clients, one ID per assignment (`72.01 - client-a-website-redesign`). The client note is in `54`.
+  - `73 - Product Projects`: building or evolving a product (launch, new version). The live product is described in `20-29` and `30-39`.
+  - `74 - Experiments`: POCs and trials.
+  - `75 - Open Source`: projects published as open source.
+  - Each project is an ID `7x.xx - project-key`, with the key in kebab-case.
+  - A project keeps its ID if its nature changes; the current type is a property.
+  - Registers stay central, with a `project` property: ADRs (`32`), DECs (`64`), meetings (`61`), AI sessions.
+  - A finished project moves to `90-99 - Archives`.
+  - Each project contains a `Project.md` note with the alias `project-key` (`aliases` property).
+  - Other notes (`Roadmap.md`, `Risks.md`…) are added as needed, with the alias `project-key Type`, for example `my-project Roadmap`. A topic starts as a section of the project note and becomes a separate note when it exceeds one screen.
+- `80-89 - AI`: AI as a working tool (Claude Code, Codex).
+  - `80 - Overview`: `AI Workflow`, the session → handoff → consolidation cycle.
+  - `81 - Agent Brief`: read by agents at startup. `Agent Rules` (where to write, naming, what is forbidden) and `Company Context` (business, products, typical clients).
+  - `82 - Sessions`: one ID per project (`82.01 - project-key`), created at the first session. Notes named `YYYY-MM-DD HHmm Tool - Title`.
+  - `83 - Handoffs`: one ID per project (`83.01 - project-key`) containing `Handoff.md`, alias `project-key Handoff`. Rewritten at the end of each session.
+  - `84 - Lessons Learned`: lessons specific to the company, property `kind: lesson | pitfall | practice`.
+  - `85 - Solutions`: verified recipes specific to the company, named after the problem solved.
+  - `86 - Rejected Approaches`: approaches the company rejected, with the reason and what would justify reconsidering them.
+  - In `84`, `85` and `86`, a `status`: `draft`, `validated`, `needs-review`, `superseded` or `archived`. What applies to every company goes in the same categories of the Memory vault.
+  - No secrets or client data in these notes.
+- `90-99 - Archives`: what has become inactive. Detailed rules in `Archiving Rules`.
+  - `90 - Overview`: `Archiving Rules`.
+  - `91 - Projects`: finished or abandoned `7x.xx` folders, moved without renaming.
+  - `92 - AI`: `82.xx` and `83.xx` folders of archived projects.
+  - `93 - Notes`: single inactive notes, with the `archived_from` property.
+  - ADRs, DECs and notes in `60-69` are not archived.
+
+## Rules
+
+- Folders: `NN-NN - Name` for an area, `NN - Name` for a category, `NN.NN - Name` for an ID, in English, with " - " after the number, without emoji.
+- The vault root contains only areas, plus `AGENTS.md`.
+- A number is never reused or renumbered.
+- Notes: explicit title, no number, unique name in the vault.
+- The Inbox is emptied every week.
