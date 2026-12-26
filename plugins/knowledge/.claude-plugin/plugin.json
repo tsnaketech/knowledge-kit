@@ -1,6 +1,6 @@
 {
-  "name": "memory",
-  "version": "0.1.0",
+  "name": "knowledge",
+  "version": "0.2.0",
   "description": "Working memory for AI agents in Obsidian vaults organized with Johnny.Decimal: resume, search, save, consolidate, audit and archive.",
   "author": {
     "name": "tsnaketech"
@@ -9,6 +9,7 @@
   "repository": "https://github.com/tsnaketech/knowledge-kit",
   "keywords": [
     "obsidian",
+    "knowledge",
     "memory",
     "johnny-decimal",
     "handoff"

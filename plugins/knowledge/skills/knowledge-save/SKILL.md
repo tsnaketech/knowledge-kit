@@ -1,9 +1,9 @@
 ---
-name: memory-save
+name: knowledge-save
 description: "Save the work session to the Obsidian vaults: write the session note (82) and rewrite the handoff (83). Use at the end of a session or on request: \"save the session\", \"update the handoff\", « sauvegarde la session », « mets à jour le handoff »."
 ---
 
-# memory-save
+# knowledge-save
 
 Leave the next session everything it needs to resume without asking again. Two writes only: one session note and `Handoff.md`.
 
@@ -55,7 +55,7 @@ Name: `YYYY-MM-DD HHmm Tool - Title.md`, for example `2026-12-21 2345 Claude Cod
 - **Decisions** (`Décisions`): one line per approved decision, with its reason, prefixed with `[ADR]` (technical), `[DEC]` (non-technical) or `[Global]` (applies to every company).
 - **Problems** (`Problèmes rencontrés`): the problem, the cause, the solution. Prefix a verified recipe with `[Solution]`, and an abandoned approach with `[Rejected]` (`[Écartée]` in a French vault), with the reason.
 
-`memory-consolidate` relies on these prefixes. Do not create any ADR, DEC, lesson or solution here.
+`knowledge-consolidate` relies on these prefixes. Do not create any ADR, DEC, lesson or solution here.
 
 Aim for one page. No transcript, no long code excerpts or command output: point to the file or the commit.
 

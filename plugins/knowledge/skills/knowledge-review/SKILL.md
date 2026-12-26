@@ -1,13 +1,13 @@
 ---
-name: memory-review
+name: knowledge-review
 description: "Audit the Obsidian vaults: contradictions, stale handoffs, duplicates, broken links, forgotten secrets, outdated Index; fix after approval. Use on request: \"audit the memory\", monthly review, « audite la mémoire », « revue mensuelle »."
 ---
 
-# memory-review
+# knowledge-review
 
 Check that what agents read is still true, safe and easy to find. The audit only reads. Fixes come after approval.
 
-This skill checks the existing memory. It does not sort `raw` sessions: that is the job of `memory-consolidate`.
+This skill checks the existing memory. It does not sort `raw` sessions: that is the job of `knowledge-consolidate`.
 
 **Language.** Reply in the user's language. Write notes in the language the vault already uses, and keep the headings of its templates as they are. Headings are named here in English, with the French equivalent when it helps.
 
@@ -56,9 +56,9 @@ Never copy a secret that was found, in the answer or anywhere else: give the fil
 **Freshness**
 
 - Handoff older than the project's latest session, or not updated for 30 days while `Project.md` is `active`.
-- `raw` sessions older than 14 days: suggest `memory-consolidate`.
+- `raw` sessions older than 14 days: suggest `knowledge-consolidate`.
 - Notes in `01 - Inbox` for more than 7 days.
-- Cards in `84`, `85` and `86` marked `needs-review`: to retest or replace. `draft` for more than 14 days: suggest `memory-consolidate`.
+- Cards in `84`, `85` and `86` marked `needs-review`: to retest or replace. `draft` for more than 14 days: suggest `knowledge-consolidate`.
 - `done` or `cancelled` projects still in zone 70.
 - Placeholders such as "À préciser" or "To be specified" in `Project.md` and `Company Context.md`.
 

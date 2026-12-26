@@ -6,8 +6,8 @@
   },
   "plugins": [
     {
-      "name": "memory",
-      "source": "./plugins/memory",
+      "name": "knowledge",
+      "source": "./plugins/knowledge",
       "description": "Working memory for AI agents in Obsidian vaults organized with Johnny.Decimal: resume, search, save, consolidate, audit and archive."
     }
   ]

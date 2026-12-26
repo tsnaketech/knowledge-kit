@@ -1,9 +1,9 @@
 ---
-name: memory-load
+name: knowledge-load
 description: "Load a project's context from the Obsidian vaults (handoff, latest session, Project note) and summarize it. Use to resume a project: \"where were we\", \"resume\", \"load the memory\", « on en était où », « reprends », « charge la mémoire »."
 ---
 
-# memory-load
+# knowledge-load
 
 Resume a project where it stopped. This skill only reads: it never writes, creates or moves anything.
 
