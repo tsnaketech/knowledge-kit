@@ -55,3 +55,9 @@ Bump `version` in `.claude-plugin/plugin.json` with every change, then on each m
 claude plugin marketplace update knowledge-kit
 claude plugin update knowledge@knowledge-kit
 ```
+
+## License
+
+Copyright (c) 2026 tsnaketech
+
+The files in this plugin are subject to the terms of the [Mozilla Public License, v. 2.0](LICENSE). You can also obtain a copy at https://mozilla.org/MPL/2.0/.

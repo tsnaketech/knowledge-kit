@@ -1,0 +1,21 @@
+# Rust
+target/
+**/*.rs.bk
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+**/.claude/settings.local.json
+
+# Obsidian: window layout, specific to each machine
+**/.obsidian/workspace*.json
+
+# Editors
+.idea/
+.vscode/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
