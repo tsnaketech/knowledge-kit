@@ -1,9 +1,9 @@
 ---
-name: knowledge-archive
+name: memory-archive
 description: "Archive finished projects and inactive notes of the Obsidian vaults into 90-99, after approval, repairing the links. Use on request: \"archive this project\", \"put away what is obsolete\", « archive ce projet », « range ce qui est obsolète »."
 ---
 
-# knowledge-archive
+# memory-archive
 
 Take what is no longer useful out of sight, without losing anything. Archiving means moving: never deleting or renaming.
 
@@ -47,7 +47,7 @@ Handle only the requested item, if there is one. Otherwise, look for:
 
 ## 3. Check before proposing
 
-- Sessions still `raw` in the project: suggest `knowledge-consolidate` first, otherwise their decisions would be lost from sight.
+- Sessions still `raw` in the project: suggest `memory-consolidate` first, otherwise their decisions would be lost from sight.
 - Actions or blockers still open in the handoff: show them.
 - Product in service that came out of the project: its description stays in `20-29` and `30-39`.
 - `*.sync-conflict-*` file in the folder: stop for this item and report it.

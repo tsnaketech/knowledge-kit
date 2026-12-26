@@ -1,9 +1,9 @@
 ---
-name: knowledge-consolidate
+name: memory-consolidate
 description: "Sort the \"raw\" session notes of the Obsidian vaults and propose ADRs, DECs, lessons, solutions and rejected approaches, written after approval. Use on request: \"consolidate the memory\", weekly review, « consolide la mémoire », « revue hebdomadaire »."
 ---
 
-# knowledge-consolidate
+# memory-consolidate
 
 Turn sessions into lasting memory. Agents will follow what is written here: nothing is written before the user approves it.
 
