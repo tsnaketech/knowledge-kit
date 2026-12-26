@@ -1,0 +1,14 @@
+{
+  "name": "knowledge-kit",
+  "description": "Memory tools for AI agents and Obsidian vaults.",
+  "owner": {
+    "name": "tsnaketech"
+  },
+  "plugins": [
+    {
+      "name": "memory",
+      "source": "./plugins/memory",
+      "description": "Working memory for AI agents in Obsidian vaults organized with Johnny.Decimal: resume, search, save, consolidate, audit and archive."
+    }
+  ]
+}
