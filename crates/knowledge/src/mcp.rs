@@ -22,6 +22,7 @@ use serde::Deserialize;
 
 use crate::{
     error::{Error, Result},
+    handoff,
     search::{Filter, search},
     vault::{GLOBAL_VAULT, Vault, list_vaults, select},
 };
@@ -57,6 +58,14 @@ struct ReadParams {
     path: String,
 }
 
+#[derive(Deserialize, JsonSchema)]
+struct HandoffParams {
+    /// Project key, such as the name of its Git repository. The whole key is compared, ignoring case.
+    project: String,
+    /// The only vault to look in. Omit it to look in the global vault.
+    vault: Option<String>,
+}
+
 #[tool_router]
 impl Server {
     /// Search the user's notes: decisions, solutions, lessons, rejected approaches, sessions and project handoffs. Returns the vault, path, line, properties and an excerpt of each note. Try other wordings, in the language of the notes, before concluding that nothing exists.
@@ -72,6 +81,12 @@ impl Server {
             .and_then(|vaults| select(vaults, &[params.vault]))
             .and_then(|vaults| vaults[0].read_note(&params.path))
             .map_err(|error| error.to_string())
+    }
+
+    /// Read the handoff of a project: where it stands and what comes next. Use it to resume a project. If nothing is found, the answer names the vaults that were not searched.
+    #[tool(annotations(read_only_hint = true, open_world_hint = false))]
+    fn handoff(&self, Parameters(params): Parameters<HandoffParams>) -> Result<String, String> {
+        self.run_handoff(params).map_err(|error| error.to_string())
     }
 }
 
@@ -101,21 +116,13 @@ impl Server {
         };
         let results = search(&searched, &params.query, &filter, limit)?;
 
-        let searched = names(&searched);
-        let others: Vec<String> = all
-            .into_iter()
-            .filter(|name| !searched.contains(name))
-            .collect();
         let mut text = format!(
-            "{} of {} results. Searched: {}.",
+            "{} of {} results. {}",
             results.hits.len(),
             results.total,
-            searched.join(", ")
+            coverage(all, &names(&searched))
         );
         // Writing to a String cannot fail.
-        if !others.is_empty() {
-            let _ = write!(text, " Not searched: {}.", others.join(", "));
-        }
         if !results.unreadable.is_empty() {
             let _ = write!(
                 text,
@@ -128,6 +135,38 @@ impl Server {
         }
         Ok(text)
     }
+
+    fn run_handoff(&self, params: HandoffParams) -> Result<String> {
+        let vaults = self.vaults()?;
+        let all = names(&vaults);
+        // An agent may send an empty text for a parameter it does not use.
+        let vault = params.vault.filter(|name| !name.is_empty());
+        let searched = select(vaults, &[vault.unwrap_or(GLOBAL_VAULT.to_string())])?;
+        Ok(match handoff::find(&searched, &params.project)? {
+            Some(handoff) => match handoff.warning() {
+                Some(warning) => format!("Warning: {warning}\n\n{handoff}"),
+                None => handoff.to_string(),
+            },
+            None => format!(
+                "No handoff for \"{}\". {}",
+                params.project,
+                coverage(all, &names(&searched))
+            ),
+        })
+    }
+}
+
+/// Tells the agent which vaults it may still ask for.
+fn coverage(all: Vec<String>, searched: &[String]) -> String {
+    let mut text = format!("Searched: {}.", searched.join(", "));
+    let others: Vec<String> = all
+        .into_iter()
+        .filter(|name| !searched.contains(name))
+        .collect();
+    if !others.is_empty() {
+        text += &format!(" Not searched: {}.", others.join(", "));
+    }
+    text
 }
 
 #[tool_handler]

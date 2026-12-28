@@ -13,7 +13,7 @@ use clap::{Args, Parser, Subcommand, builder::NonEmptyStringValueParser};
 use crate::{
     config::vault_root,
     error::{Error, Result},
-    mcp,
+    handoff, mcp,
     search::{Filter, search},
     vault::{list_vaults, select},
 };
@@ -45,6 +45,14 @@ enum Command {
         #[command(flatten)]
         scope: Scope,
     },
+    /// Show the handoff of a project. Exits with 1 when nothing is found
+    Handoff {
+        /// Project key, ignoring case
+        #[arg(value_name = "KEY")]
+        project: String,
+        #[command(flatten)]
+        scope: Scope,
+    },
     /// Serve the notes to an AI agent over MCP, on standard input and output
     Mcp {
         #[command(flatten)]
@@ -71,6 +79,7 @@ pub fn run() -> ExitCode {
             limit,
             scope,
         } => run_search(&query.join(" "), &Filter { project, status }, limit, scope),
+        Command::Handoff { project, scope } => run_handoff(&project, scope),
         Command::Mcp { scope } => run_mcp(scope),
     };
     result.unwrap_or_else(|error| {
@@ -112,6 +121,20 @@ fn run_search(query: &str, filter: &Filter, limit: usize, scope: Scope) -> Resul
     } else {
         ExitCode::SUCCESS
     })
+}
+
+fn run_handoff(project: &str, scope: Scope) -> Result<ExitCode> {
+    let vaults = select(list_vaults(&scope.root()?)?, &scope.vaults)?;
+    let Some(handoff) = handoff::find(&vaults, project)? else {
+        eprintln!("No handoff for \"{project}\".");
+        return Ok(ExitCode::FAILURE);
+    };
+    if let Some(warning) = handoff.warning() {
+        eprintln!("knowledge: {warning}");
+    }
+    // The reader may close early, as `head` does.
+    let _ = write!(io::stdout().lock(), "{handoff}");
+    Ok(ExitCode::SUCCESS)
 }
 
 fn run_mcp(scope: Scope) -> Result<ExitCode> {

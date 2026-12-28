@@ -18,6 +18,9 @@ pub enum Error {
         available: Vec<String>,
     },
     EmptyQuery,
+    EmptyProject,
+    /// Where each one is.
+    SeveralHandoffs(Vec<String>),
     NoteNotFound(String),
     Io(PathBuf, io::Error),
 }
@@ -39,6 +42,12 @@ impl fmt::Display for Error {
                 available.join(", ")
             ),
             Error::EmptyQuery => write!(f, "the query contains no word to search for"),
+            Error::EmptyProject => write!(f, "the project key is empty"),
+            Error::SeveralHandoffs(places) => write!(
+                f,
+                "several handoffs for this project:\n  {}",
+                places.join("\n  ")
+            ),
             Error::NoteNotFound(path) => write!(f, "no such note in this vault: {path}"),
             Error::Io(path, error) => write!(f, "{}: {error}", path.display()),
         }

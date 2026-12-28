@@ -11,7 +11,8 @@ Your notes stay in [Obsidian](https://obsidian.md) vaults organized with [Johnny
 | [`plugins/knowledge`](plugins/knowledge) | Claude Code plugin with six `memory-*` skills | Available |
 | [`templates/vaults`](templates/vaults) | Two empty Obsidian vaults, ready to copy: global memory and company | Available |
 | `knowledge search` | Search the vaults from a terminal | Available |
-| `knowledge mcp` | Give the same search to agents over MCP | Available |
+| `knowledge handoff` | Show where a project stands | Available |
+| `knowledge mcp` | Give both to agents over MCP | Available |
 
 The command line and the MCP server are a single program. It only reads. Its code is in [`crates/knowledge`](crates/knowledge), its feature requests in [`docs/features`](docs/features).
 
@@ -62,15 +63,23 @@ knowledge search port --project my-project --status validated
 
 The search ignores case and accents, and a word also finds longer ones that start with it. Notes that contain more of the words come first, then those still in force. It looks in every vault unless you name one, and skips note templates, drawings and Syncthing conflicts. `--project` and `--status` keep only the notes whose property has exactly that value, ignoring case. The exit code is 1 when nothing is found, 2 on error.
 
+Show the handoff of a project, by its whole key:
+
+```bash
+knowledge handoff my-project
+```
+
+If several vaults hold a handoff for that key, the program names them instead of choosing: add `--vault`. It warns you when Syncthing left a conflict copy next to the handoff. The exit codes are the same.
+
 The vault root is the one from step 2 above, then `~/knowledge`. `--root` overrides it.
 
-`knowledge mcp` serves two read-only tools on standard input and output: `search` and `read_note`. The plugin starts it for you. For another MCP client:
+`knowledge mcp` serves three read-only tools on standard input and output: `search`, `read_note` and `handoff`. The plugin starts it for you. For another MCP client:
 
 ```json
 { "mcpServers": { "knowledge": { "command": "knowledge", "args": ["mcp"] } } }
 ```
 
-Over MCP, a search looks in `Memory` only, unless the agent names a company. To make a company unreachable, list the vaults you allow: `"args": ["mcp", "--vault", "Memory", "--vault", "My Company"]`.
+Over MCP, `search` and `handoff` look in `Memory` only, unless the agent names a company. To make a company unreachable, list the vaults you allow: `"args": ["mcp", "--vault", "Memory", "--vault", "My Company"]`.
 
 ## How it works
 

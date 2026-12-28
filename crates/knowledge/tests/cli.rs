@@ -171,6 +171,62 @@ fn mcp_can_be_limited_to_some_vaults() {
     assert_eq!(replies[3]["isError"], json!(true));
 }
 
+#[test]
+fn handoff_shows_the_whole_note() {
+    let note = include_str!(
+        "fixtures/home/knowledge/Company A/80-89 - AI/83 - Handoffs/83.01 - billing/Handoff.md"
+    );
+    let shown =
+        format!("[Company A] 80-89 - AI/83 - Handoffs/83.01 - billing/Handoff.md\n\n{note}");
+    assert_eq!(
+        run(&["handoff", "Billing"]),
+        (0, shown.clone(), String::new())
+    );
+    let (code, stdout, stderr) = run(&["handoff", "bill"]);
+    assert_eq!((code, stdout.as_str()), (1, ""));
+    assert!(stderr.contains("No handoff"));
+
+    let replies = mcp(
+        &["mcp"],
+        &[
+            ("handoff", json!({"project": "billing"})),
+            (
+                "handoff",
+                json!({"project": "billing", "vault": "Company A"}),
+            ),
+        ],
+    );
+    assert_eq!(
+        text(&replies[1]),
+        "No handoff for \"billing\". Searched: Memory. Not searched: Company A, Company B."
+    );
+    assert_eq!(text(&replies[2]), shown);
+}
+
+#[test]
+fn handoff_does_not_guess_and_reports_conflicts() {
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("handoffs");
+    let _ = std::fs::remove_dir_all(&root);
+    let conflict = "Handoff.sync-conflict-20260112-101010-ABCDEFG.md";
+    for (folder, name) in [
+        ("83.01 - twice", "Handoff.md"),
+        ("83.02 - twice", "Handoff.md"),
+        ("83.03 - synced", "Handoff.md"),
+        ("83.03 - synced", conflict),
+    ] {
+        let folder = root.join("Memory/80-89 - AI/83 - Handoffs").join(folder);
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join(name), "text").unwrap();
+    }
+    let root = root.to_str().unwrap();
+    let (code, stdout, stderr) = run(&["handoff", "twice", "--root", root]);
+    assert_eq!((code, stdout.as_str()), (2, ""));
+    assert!(stderr.contains("83.01 - twice") && stderr.contains("83.02 - twice"));
+    let (code, _, stderr) = run(&["handoff", "synced", "--root", root]);
+    assert_eq!(code, 0);
+    assert!(stderr.contains(conflict));
+}
+
 #[cfg(unix)]
 #[test]
 fn links_do_not_lead_out_of_a_vault() {

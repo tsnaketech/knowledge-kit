@@ -5,6 +5,7 @@
 pub mod cli;
 pub mod config;
 pub mod error;
+pub mod handoff;
 pub mod mcp;
 pub mod note;
 pub mod search;
