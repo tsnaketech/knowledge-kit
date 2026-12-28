@@ -8,13 +8,13 @@ use std::{
     process::ExitCode,
 };
 
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, Parser, Subcommand, builder::NonEmptyStringValueParser};
 
 use crate::{
     config::vault_root,
     error::{Error, Result},
     mcp,
-    search::search,
+    search::{Filter, search},
     vault::{list_vaults, select},
 };
 
@@ -33,6 +33,12 @@ enum Command {
         /// Words to look for, ignoring case and accents
         #[arg(required = true)]
         query: Vec<String>,
+        /// Only the notes of this project
+        #[arg(long, value_name = "KEY", value_parser = NonEmptyStringValueParser::new())]
+        project: Option<String>,
+        /// Only the notes with this status, such as validated
+        #[arg(long, value_parser = NonEmptyStringValueParser::new())]
+        status: Option<String>,
         /// Maximum number of results
         #[arg(short = 'n', long, default_value_t = 10)]
         limit: usize,
@@ -60,9 +66,11 @@ pub fn run() -> ExitCode {
     let result = match Cli::parse().command {
         Command::Search {
             query,
+            project,
+            status,
             limit,
             scope,
-        } => run_search(&query.join(" "), limit, scope),
+        } => run_search(&query.join(" "), &Filter { project, status }, limit, scope),
         Command::Mcp { scope } => run_mcp(scope),
     };
     result.unwrap_or_else(|error| {
@@ -78,9 +86,9 @@ impl Scope {
     }
 }
 
-fn run_search(query: &str, limit: usize, scope: Scope) -> Result<ExitCode> {
+fn run_search(query: &str, filter: &Filter, limit: usize, scope: Scope) -> Result<ExitCode> {
     let vaults = select(list_vaults(&scope.root()?)?, &scope.vaults)?;
-    let results = search(&vaults, query, limit)?;
+    let results = search(&vaults, query, filter, limit)?;
     for path in &results.unreadable {
         eprintln!("knowledge: could not read {}", path.display());
     }

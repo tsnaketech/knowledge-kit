@@ -51,6 +51,15 @@ impl Note {
             .filter(|value| !value.is_empty())
     }
 
+    /// Whether a property is this value, or a list that contains it, ignoring case.
+    pub fn has(&self, key: &str, value: &str) -> bool {
+        self.property(key).is_some_and(|items| {
+            items
+                .split(", ")
+                .any(|item| item.to_lowercase() == value.to_lowercase())
+        })
+    }
+
     /// False for what no longer applies, or was never approved.
     pub fn in_force(&self) -> bool {
         !self.path.starts_with("90-99 - Archives")

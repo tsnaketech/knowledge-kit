@@ -46,6 +46,13 @@ func (n note) inForce() bool {
 	return !strings.HasPrefix(n.path, "90-99 - Archives/")
 }
 
+// has reports whether a property is this value, or a list that contains it, ignoring case.
+func (n note) has(key, value string) bool {
+	return slices.ContainsFunc(strings.Split(n.properties[key], ", "), func(item string) bool {
+		return strings.EqualFold(item, value)
+	})
+}
+
 // shortcut: only top-level "key: value" and simple lists, use a YAML package if nested properties matter.
 func parseProperties(lines []string) map[string]string {
 	properties := map[string]string{}

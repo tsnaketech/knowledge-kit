@@ -13,7 +13,7 @@ Your notes stay in [Obsidian](https://obsidian.md) vaults organized with [Johnny
 | `knowledge search` | Search the vaults from a terminal | Available |
 | `knowledge mcp` | Give the same search to agents over MCP | Available |
 
-The command line and the MCP server are a single program. It only reads. It exists in two versions that behave the same, [Go](cmd/knowledge) and [Rust](crates/knowledge), while we compare the two languages.
+The command line and the MCP server are a single program. It only reads. It exists in two versions that behave the same, [Go](cmd/knowledge) and [Rust](crates/knowledge), while we compare the two languages: [`bench`](bench) holds the feature requests and the tests they share.
 
 ## Quick start
 
@@ -63,9 +63,10 @@ Search from a terminal:
 ```bash
 knowledge search port windows
 knowledge search invoice --vault "My Company" --limit 5
+knowledge search port --project my-project --status validated
 ```
 
-The search ignores case and accents, and a word also finds longer ones that start with it. Notes that contain more of the words come first, then those still in force. It looks in every vault unless you name one, and skips note templates, drawings and Syncthing conflicts. The exit code is 1 when nothing is found, 2 on error.
+The search ignores case and accents, and a word also finds longer ones that start with it. Notes that contain more of the words come first, then those still in force. It looks in every vault unless you name one, and skips note templates, drawings and Syncthing conflicts. `--project` and `--status` keep only the notes whose property has exactly that value, ignoring case. The exit code is 1 when nothing is found, 2 on error.
 
 The vault root is the one from step 2 above, then `~/knowledge`. `--root` overrides it.
 

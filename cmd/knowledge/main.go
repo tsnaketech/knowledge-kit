@@ -27,8 +27,12 @@ Options:
   --root PATH       Folder that holds the vaults
                     [default: the one in ~/.claude/CLAUDE.md, then ~/knowledge]
   --vault NAME      Use only this vault; repeat it for several [default: all]
-  -n, --limit N     Maximum number of results, for search [default: 10]
   --version         Print the version
+
+Options of search:
+  --project KEY     Only the notes of this project
+  --status STATUS   Only the notes with this status, such as validated
+  -n, --limit N     Maximum number of results [default: 10]
 
 Exit code: 0 on success, 1 when nothing is found, 2 on error.
 `
@@ -80,19 +84,29 @@ type scope struct {
 func newFlags(name string, s *scope) *flag.FlagSet {
 	flags := flag.NewFlagSet(name, flag.ContinueOnError)
 	flags.SetOutput(io.Discard) // main prints the errors and the help
-	flags.Func("root", "", func(value string) error {
-		// An unset shell variable must not silently select the default root.
-		if value == "" {
-			return errors.New("empty path")
-		}
-		s.root = value
-		return nil
-	})
+	flags.Func("root", "", text(&s.root))
 	flags.Func("vault", "", func(value string) error {
 		s.vaults = append(s.vaults, value)
-		return nil
+		return checkValue(value)
 	})
 	return flags
+}
+
+// text stores the value of an option.
+func text(target *string) func(string) error {
+	return func(value string) error {
+		*target = value
+		return checkValue(value)
+	}
+}
+
+// checkValue refuses what would silently change what is searched: an unset
+// shell variable, or the next option, which the flag package takes as the value.
+func checkValue(value string) error {
+	if value == "" || strings.HasPrefix(value, "-") {
+		return errors.New("missing value")
+	}
+	return nil
 }
 
 func (s scope) findRoot() (string, error) {
@@ -106,6 +120,9 @@ func (s scope) findRoot() (string, error) {
 func runSearch(args []string) (int, error) {
 	var s scope
 	flags := newFlags("search", &s)
+	var only filter
+	flags.Func("project", "", text(&only.project))
+	flags.Func("status", "", text(&only.status))
 	limit := flags.Uint("limit", 10, "")
 	flags.UintVar(limit, "n", 10, "")
 	query, err := parseMixed(flags, args)
@@ -123,7 +140,7 @@ func runSearch(args []string) (int, error) {
 	if vaults, err = selectVaults(vaults, s.vaults); err != nil {
 		return failure, err
 	}
-	found, err := search(vaults, strings.Join(query, " "), int(min(*limit, 1<<30)))
+	found, err := search(vaults, strings.Join(query, " "), only, int(min(*limit, 1<<30)))
 	if err != nil {
 		return failure, err
 	}

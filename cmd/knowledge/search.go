@@ -37,9 +37,20 @@ type results struct {
 	unreadable []string // files and folders
 }
 
+// filter limits a search to some notes. An empty field does not filter.
+type filter struct {
+	project string
+	status  string
+}
+
+func (f filter) keeps(n note) bool {
+	return (f.project == "" || n.has("project", f.project)) &&
+		(f.status == "" || n.has("status", f.status))
+}
+
 // search finds the notes that contain at least one word of the query. Notes
 // that contain more of its words come first, then those still in force.
-func search(vaults []vault, query string, limit int) (results, error) {
+func search(vaults []vault, query string, only filter, limit int) (results, error) {
 	terms := words(query)
 	slices.Sort(terms)
 	terms = slices.Compact(terms)
@@ -56,7 +67,11 @@ func search(vaults []vault, query string, limit int) (results, error) {
 				unreadable = append(unreadable, path)
 				continue
 			}
-			if h, ok := matchNote(parseNote(path, validText(text)), terms); ok {
+			n := parseNote(path, validText(text))
+			if !only.keeps(n) {
+				continue
+			}
+			if h, ok := matchNote(n, terms); ok {
 				h.vault = v.name
 				found.hits = append(found.hits, h)
 			}

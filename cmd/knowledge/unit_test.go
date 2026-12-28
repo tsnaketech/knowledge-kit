@@ -138,7 +138,7 @@ func TestParseNote(t *testing.T) {
 
 func TestSearchOrder(t *testing.T) {
 	find := func(query string) []string {
-		found, err := search(allVaults(t), query, 10)
+		found, err := search(allVaults(t), query, filter{}, 10)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -156,9 +156,23 @@ func TestSearchOrder(t *testing.T) {
 	// Notes with more words of the query come first.
 	equal(t, find("billing port windows")[0], "Local port already in use")
 
-	if _, err := search(nil, " ?! ", 10); err == nil {
+	if _, err := search(nil, " ?! ", filter{}, 10); err == nil {
 		t.Error("a query without words must be refused")
 	}
+}
+
+func TestFilter(t *testing.T) {
+	n := parseNote("a.md", "---\nproject: [Website, billing]\nstatus: draft\n---\n")
+	for only, want := range map[filter]bool{
+		{}:                                    true,
+		{project: "website"}:                  true,
+		{project: "billing", status: "DRAFT"}: true,
+		{project: "bill"}:                     false,
+		{project: "billing", status: "raw"}:   false,
+	} {
+		equal(t, only.keeps(n), want)
+	}
+	equal(t, filter{status: "draft"}.keeps(parseNote("a.md", "draft")), false)
 }
 
 func TestMatchesTheStartOfWordsOnly(t *testing.T) {

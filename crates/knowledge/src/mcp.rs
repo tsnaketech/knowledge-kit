@@ -22,7 +22,7 @@ use serde::Deserialize;
 
 use crate::{
     error::{Error, Result},
-    search::search,
+    search::{Filter, search},
     vault::{GLOBAL_VAULT, Vault, list_vaults, select},
 };
 
@@ -41,6 +41,10 @@ struct SearchParams {
     query: String,
     /// Company vault to search together with the global vault. Omit it to search the global vault only.
     vault: Option<String>,
+    /// Only the notes of this project: the value of their project property.
+    project: Option<String>,
+    /// Only the notes with this status, such as validated, accepted or needs-review.
+    status: Option<String>,
     /// Maximum number of results: 10 by default, 50 at most.
     limit: Option<usize>,
 }
@@ -90,7 +94,12 @@ impl Server {
         }
         let searched = select(vaults, &wanted)?;
         let limit = params.limit.unwrap_or(DEFAULT_LIMIT).clamp(1, MAX_LIMIT);
-        let results = search(&searched, &params.query, limit)?;
+        // An agent may send an empty text for a parameter it does not use.
+        let filter = Filter {
+            project: params.project.filter(|value| !value.is_empty()),
+            status: params.status.filter(|value| !value.is_empty()),
+        };
+        let results = search(&searched, &params.query, &filter, limit)?;
 
         let searched = names(&searched);
         let others: Vec<String> = all

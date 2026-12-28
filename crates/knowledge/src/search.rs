@@ -42,9 +42,24 @@ pub struct Results {
     pub unreadable: Vec<PathBuf>,
 }
 
+/// Limits a search to some notes. `None` does not filter.
+#[derive(Debug, Default)]
+pub struct Filter {
+    pub project: Option<String>,
+    pub status: Option<String>,
+}
+
+impl Filter {
+    fn keeps(&self, note: &Note) -> bool {
+        let matches =
+            |key, wanted: &Option<String>| wanted.as_ref().is_none_or(|value| note.has(key, value));
+        matches("project", &self.project) && matches("status", &self.status)
+    }
+}
+
 /// Finds the notes that contain at least one word of the query. Notes that
 /// contain more of its words come first, then those still in force.
-pub fn search(vaults: &[Vault], query: &str, limit: usize) -> Result<Results> {
+pub fn search(vaults: &[Vault], query: &str, filter: &Filter, limit: usize) -> Result<Results> {
     let mut terms = words(query);
     terms.sort();
     terms.dedup();
@@ -59,7 +74,12 @@ pub fn search(vaults: &[Vault], query: &str, limit: usize) -> Result<Results> {
         for path in paths {
             let file = vault.path.join(&path);
             match read_lossy(&file) {
-                Ok(text) => hits.extend(match_note(vault, Note::parse(path, &text), &terms)),
+                Ok(text) => {
+                    let note = Note::parse(path, &text);
+                    if filter.keeps(&note) {
+                        hits.extend(match_note(vault, note, &terms));
+                    }
+                }
                 Err(_) => unreadable.push(file),
             }
         }
@@ -198,7 +218,7 @@ mod tests {
 
     fn find(query: &str) -> Vec<String> {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/home/knowledge");
-        let results = search(&list_vaults(&root).unwrap(), query, 10).unwrap();
+        let results = search(&list_vaults(&root).unwrap(), query, &Filter::default(), 10).unwrap();
         results.hits.iter().map(|hit| hit.note.name()).collect()
     }
 
@@ -210,6 +230,27 @@ mod tests {
                 ["Un seul coffre pour toutes les sociétés"],
                 "{query}"
             );
+        }
+    }
+
+    #[test]
+    fn filters_by_project_and_status() {
+        let note = Note::parse(
+            "a.md".into(),
+            "---\nproject: [Website, billing]\nstatus: draft\n---\n",
+        );
+        for (project, status, expected) in [
+            (None, None, true),
+            (Some("website"), None, true),
+            (Some("billing"), Some("DRAFT"), true),
+            (Some("bill"), None, false),
+            (Some("billing"), Some("raw"), false),
+        ] {
+            let filter = Filter {
+                project: project.map(str::to_string),
+                status: status.map(str::to_string),
+            };
+            assert_eq!(filter.keeps(&note), expected, "{filter:?}");
         }
     }
 
@@ -233,7 +274,10 @@ mod tests {
 
     #[test]
     fn refuses_a_query_without_words() {
-        assert!(matches!(search(&[], " ?! ", 10), Err(Error::EmptyQuery)));
+        assert!(matches!(
+            search(&[], " ?! ", &Filter::default(), 10),
+            Err(Error::EmptyQuery)
+        ));
     }
 
     #[test]

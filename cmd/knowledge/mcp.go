@@ -35,9 +35,11 @@ const instructions = "Read-only access to the user's Obsidian vaults. Vaults: %s
 
 // Pointers make a parameter optional.
 type searchParams struct {
-	Query string  `json:"query" jsonschema:"Words to look for. Case and accents are ignored, and a word also finds longer ones that start with it. Notes with more of the words come first."`
-	Vault *string `json:"vault,omitempty" jsonschema:"Company vault to search together with the global vault. Omit it to search the global vault only."`
-	Limit *int    `json:"limit,omitempty" jsonschema:"Maximum number of results: 10 by default, 50 at most."`
+	Query   string  `json:"query" jsonschema:"Words to look for. Case and accents are ignored, and a word also finds longer ones that start with it. Notes with more of the words come first."`
+	Vault   *string `json:"vault,omitempty" jsonschema:"Company vault to search together with the global vault. Omit it to search the global vault only."`
+	Project *string `json:"project,omitempty" jsonschema:"Only the notes of this project: the value of their project property."`
+	Status  *string `json:"status,omitempty" jsonschema:"Only the notes with this status, such as validated, accepted or needs-review."`
+	Limit   *int    `json:"limit,omitempty" jsonschema:"Maximum number of results: 10 by default, 50 at most."`
 }
 
 type readParams struct {
@@ -111,7 +113,14 @@ func (s server) search(params searchParams) (string, error) {
 	if params.Limit != nil {
 		limit = min(max(*params.Limit, 1), maxLimit)
 	}
-	found, err := search(searched, params.Query, limit)
+	var only filter
+	if params.Project != nil {
+		only.project = *params.Project
+	}
+	if params.Status != nil {
+		only.status = *params.Status
+	}
+	found, err := search(searched, params.Query, only, limit)
 	if err != nil {
 		return "", err
 	}
