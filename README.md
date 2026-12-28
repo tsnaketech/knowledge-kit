@@ -10,10 +10,10 @@ Your notes stay in [Obsidian](https://obsidian.md) vaults organized with [Johnny
 |---|---|---|
 | [`plugins/knowledge`](plugins/knowledge) | Claude Code plugin with six `memory-*` skills | Available |
 | [`templates/vaults`](templates/vaults) | Two empty Obsidian vaults, ready to copy: global memory and company | Available |
-| `knowledge search` | Search the vaults from a terminal | Planned |
-| `knowledge mcp` | Give the same search to agents over MCP | Planned |
+| `knowledge search` | Search the vaults from a terminal | Available |
+| `knowledge mcp` | Give the same search to agents over MCP | Available |
 
-The command line and the MCP server will be a single program, written in Rust.
+The command line and the MCP server are a single program. It only reads. It exists in two versions that behave the same, [Go](cmd/knowledge) and [Rust](crates/knowledge), while we compare the two languages.
 
 ## Quick start
 
@@ -43,6 +43,39 @@ The command line and the MCP server will be a single program, written in Rust.
    ```
 
 The [plugin README](plugins/knowledge/README.md) describes each skill and the folder structure your vaults need.
+
+## The `knowledge` program
+
+Install one of the two versions from the root of this repository. With [Go](https://go.dev/dl/) 1.26 or later:
+
+```bash
+go install ./cmd/knowledge
+```
+
+This puts `knowledge` in `~/go/bin`, which must be in your `PATH`. Or with [Rust](https://rustup.rs):
+
+```bash
+cargo install --path crates/knowledge
+```
+
+Search from a terminal:
+
+```bash
+knowledge search port windows
+knowledge search invoice --vault "My Company" --limit 5
+```
+
+The search ignores case and accents, and a word also finds longer ones that start with it. Notes that contain more of the words come first, then those still in force. It looks in every vault unless you name one, and skips note templates, drawings and Syncthing conflicts. The exit code is 1 when nothing is found, 2 on error.
+
+The vault root is the one from step 2 above, then `~/knowledge`. `--root` overrides it.
+
+`knowledge mcp` serves two read-only tools on standard input and output: `search` and `read_note`. The plugin starts it for you. For another MCP client:
+
+```json
+{ "mcpServers": { "knowledge": { "command": "knowledge", "args": ["mcp"] } } }
+```
+
+Over MCP, a search looks in `Memory` only, unless the agent names a company. To make a company unreachable, list the vaults you allow: `"args": ["mcp", "--vault", "Memory", "--vault", "My Company"]`.
 
 ## How it works
 

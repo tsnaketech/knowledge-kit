@@ -36,6 +36,10 @@ In `~/.claude/settings.json`:
 { "permissions": { "additionalDirectories": ["/path/to/knowledge"] } }
 ```
 
+## MCP server
+
+The plugin also starts `knowledge mcp`, which lets the agent search and read the vaults without direct access to the files. It needs the `knowledge` program on your `PATH`: see the [installation steps](../../README.md#the-knowledge-program). Without it, Claude Code reports that the `knowledge` server failed to start, and the skills keep working.
+
 ## Expected structure
 
 ```

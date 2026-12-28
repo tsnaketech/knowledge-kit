@@ -2,6 +2,9 @@
 target/
 **/*.rs.bk
 
+# Go: `go build ./cmd/knowledge` writes here
+/knowledge
+
 # Secrets and local settings
 .env
 .env.*
