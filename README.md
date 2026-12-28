@@ -12,7 +12,9 @@ Your notes stay in [Obsidian](https://obsidian.md) vaults organized with [Johnny
 | [`templates/vaults`](templates/vaults) | Two empty Obsidian vaults, ready to copy: global memory and company | Available |
 | `knowledge search` | Search the vaults from a terminal | Available |
 | `knowledge handoff` | Show where a project stands | Available |
-| `knowledge mcp` | Give both to agents over MCP | Available |
+| `knowledge read` | Print a whole note | Available |
+| `knowledge vaults` | List the vaults | Available |
+| `knowledge mcp` | Let agents search, read notes and get handoffs over MCP | Available |
 
 The command line and the MCP server are a single program. It only reads. Its code is in [`crates/knowledge`](crates/knowledge), its feature requests in [`docs/features`](docs/features).
 
@@ -70,6 +72,13 @@ knowledge handoff my-project
 ```
 
 If several vaults hold a handoff for that key, the program names them instead of choosing: add `--vault`. It warns you when Syncthing left a conflict copy next to the handoff. The exit codes are the same.
+
+List the vaults, or print a note that a search found, without the line number:
+
+```bash
+knowledge vaults
+knowledge read "My Company" "80-89 - AI/85 - Solutions/Local port already in use.md"
+```
 
 The vault root is the one from step 2 above, then `~/knowledge`. `--root` overrides it.
 

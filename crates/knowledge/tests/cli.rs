@@ -172,6 +172,38 @@ fn mcp_can_be_limited_to_some_vaults() {
 }
 
 #[test]
+fn read_prints_one_note() {
+    let path = "80-89 - AI/83 - Handoffs/83.01 - billing/Handoff.md";
+    let note = include_str!(
+        "fixtures/home/knowledge/Company A/80-89 - AI/83 - Handoffs/83.01 - billing/Handoff.md"
+    );
+    assert_eq!(
+        run(&["read", "company a", path]),
+        (0, note.to_string(), String::new())
+    );
+    for (vault, path, expected) in [
+        ("Memory", path, 1),
+        ("Memory", "../Company A/AGENTS.md", 1),
+        ("Memory", ".obsidian/hidden.md", 1),
+        ("Nobody", path, 2),
+    ] {
+        let (code, stdout, stderr) = run(&["read", vault, path]);
+        assert_eq!((code, stdout.as_str()), (expected, ""), "{vault} {path}");
+        assert!(!stderr.is_empty());
+    }
+    assert_eq!(run(&["read", "Memory"]).0, 2);
+}
+
+#[test]
+fn vaults_lists_the_names() {
+    assert_eq!(
+        run(&["vaults"]),
+        (0, "Company A\nCompany B\nMemory\n".into(), String::new())
+    );
+    assert_eq!(run(&["vaults", "--root", "/nowhere"]).0, 2);
+}
+
+#[test]
 fn handoff_shows_the_whole_note() {
     let note = include_str!(
         "fixtures/home/knowledge/Company A/80-89 - AI/83 - Handoffs/83.01 - billing/Handoff.md"
