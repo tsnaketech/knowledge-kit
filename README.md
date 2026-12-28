@@ -13,7 +13,7 @@ Your notes stay in [Obsidian](https://obsidian.md) vaults organized with [Johnny
 | `knowledge search` | Search the vaults from a terminal | Available |
 | `knowledge mcp` | Give the same search to agents over MCP | Available |
 
-The command line and the MCP server are a single program. It only reads. It exists in two versions that behave the same, [Go](cmd/knowledge) and [Rust](crates/knowledge), while we compare the two languages: [`bench`](bench) holds the feature requests and the tests they share.
+The command line and the MCP server are a single program. It only reads. Its code is in [`crates/knowledge`](crates/knowledge), its feature requests in [`docs/features`](docs/features).
 
 ## Quick start
 
@@ -46,13 +46,7 @@ The [plugin README](plugins/knowledge/README.md) describes each skill and the fo
 
 ## The `knowledge` program
 
-Install one of the two versions from the root of this repository. With [Go](https://go.dev/dl/) 1.26 or later:
-
-```bash
-go install ./cmd/knowledge
-```
-
-This puts `knowledge` in `~/go/bin`, which must be in your `PATH`. Or with [Rust](https://rustup.rs):
+Install it with [Rust](https://rustup.rs), from the root of this repository:
 
 ```bash
 cargo install --path crates/knowledge

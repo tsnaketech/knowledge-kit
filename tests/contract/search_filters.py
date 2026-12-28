@@ -3,21 +3,15 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Tests of features/01-search-filters.md, for any version of the program.
+"""Tests of docs/features/01-search-filters.md.
 
-Usage: python3 bench/contract/search_filters.py PATH_TO_BINARY
+Usage: python3 tests/contract/search_filters.py PATH_TO_BINARY
 """
 
-import json
-import os
 import re
-import subprocess
-import sys
-import tempfile
-import unittest
-from pathlib import Path
 
-BINARY = ""
+import program
+
 NOTES = {
     "Memory/80-89 - AI/one.md": "---\nstatus: validated\nproject: billing\n---\nneedle needle",
     "Memory/80-89 - AI/two.md": "---\nstatus: draft\nproject: billing\n---\nneedle",
@@ -28,47 +22,19 @@ NOTES = {
 }
 
 
-class SearchFilters(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        folder = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(folder.cleanup)
-        for name, text in NOTES.items():
-            path = Path(folder.name, "knowledge", name)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-        cls.env = {**os.environ, "HOME": folder.name, "USERPROFILE": folder.name}
+class SearchFilters(program.ProgramTest):
+    NOTES = NOTES
 
     def search(self, *options, vault="Memory"):
         """Returns the exit code, the names of the notes found, and the messages."""
-        done = subprocess.run(
-            [BINARY, "search", "needle", "--vault", vault, *options],
-            env=self.env, capture_output=True, encoding="utf-8", timeout=10,
-        )
-        return done.returncode, found(done.stdout), done.stderr
+        code, stdout, stderr = self.run_program("search", "needle", "--vault", vault, *options)
+        return code, found(stdout), stderr
 
     def call(self, **arguments):
         """Calls the MCP search tool and returns its text."""
-        with subprocess.Popen(
-            [BINARY, "mcp"], env=self.env, encoding="utf-8",
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-        ) as server:
-            def send(**message):
-                server.stdin.write(json.dumps({"jsonrpc": "2.0", **message}) + "\n")
-                server.stdin.flush()
-
-            def reply():
-                return json.loads(server.stdout.readline())["result"]
-
-            send(id=0, method="initialize", params={
-                "protocolVersion": "2025-06-18", "capabilities": {},
-                "clientInfo": {"name": "contract", "version": "0"}})
-            reply()
-            send(method="notifications/initialized")
-            send(id=1, method="tools/call", params={"name": "search", "arguments": {"query": "needle", **arguments}})
-            result = reply()
-            self.assertFalse(result.get("isError"), result)
-            return result["content"][0]["text"]
+        text, is_error = self.call_tool("search", {"query": "needle", **arguments})
+        self.assertFalse(is_error, text)
+        return text
 
     def test_project(self):
         self.assertEqual(self.search("--project", "billing")[:2], (0, ["list", "one", "two"]))
@@ -95,8 +61,7 @@ class SearchFilters(unittest.TestCase):
                 self.assertEqual(self.search(option, "--limit", "5")[:2], (2, []))
 
     def test_words_are_required(self):
-        done = subprocess.run([BINARY, "search", "--project", "billing"], env=self.env, capture_output=True, timeout=10)
-        self.assertEqual(done.returncode, 2)
+        self.assertEqual(self.run_program("search", "--project", "billing")[0], 2)
 
     def test_limit_counts_filtered_notes(self):
         code, names, messages = self.search("--project", "billing", "--limit", "1")
@@ -124,7 +89,4 @@ def found(text):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit(__doc__)
-    BINARY = str(Path(sys.argv.pop(1)).resolve())
-    unittest.main()
+    program.main(__doc__)

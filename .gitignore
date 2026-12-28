@@ -2,9 +2,6 @@
 target/
 **/*.rs.bk
 
-# Go: `go build ./cmd/knowledge` writes here
-/knowledge
-
 # Python
 __pycache__/
 

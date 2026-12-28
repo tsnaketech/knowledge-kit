@@ -1,6 +1,6 @@
 # 01 - Search filters
 
-Limit a search to the notes of one project, or to one status. Do it in the version you are asked to change, with its tests and its documentation.
+Limit a search to the notes of one project, or to one status. Do it with its tests and its documentation.
 
 ## Command line
 
@@ -21,5 +21,5 @@ Limit a search to the notes of one project, or to one status. Do it in the versi
 
 ## Done when
 
-- `python3 bench/contract/search_filters.py PATH_TO_BINARY` passes.
-- The version's own tests and lints pass.
+- `python3 tests/contract/search_filters.py PATH_TO_BINARY` passes.
+- The Rust tests and lints pass.
