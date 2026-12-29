@@ -1,0 +1,65 @@
+name: Build
+
+# Every push is tested. A tag such as v0.1.0 also publishes a release.
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Forgejo also reads this folder: only GitHub has the Windows machines.
+    if: github.server_url == 'https://github.com'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            built: knowledge
+            asset: knowledge-linux-x64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            built: knowledge.exe
+            asset: knowledge-windows-x64.exe
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      # No C runtime to install next to the program.
+      RUSTFLAGS: -C target-feature=+crt-static
+      CARGO_BUILD_TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable --no-self-update && rustup default stable && rustup target add ${{ matrix.target }}
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+      - run: mv target/${{ matrix.target }}/release/${{ matrix.built }} ${{ matrix.asset }}
+      - run: python tests/contract/search_filters.py ${{ matrix.asset }}
+      - run: python tests/contract/handoff.py ${{ matrix.asset }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - name: Check that the tag is the version of the program
+        run: |
+          chmod +x knowledge-linux-x64
+          test "$(./knowledge-linux-x64 --version)" = "knowledge ${GITHUB_REF_NAME#v}"
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes knowledge-linux-x64 knowledge-windows-x64.exe
