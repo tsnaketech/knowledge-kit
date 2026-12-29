@@ -129,7 +129,7 @@ fn match_note(vault: &Vault, note: Note, terms: &[String]) -> Option<Hit> {
         .max_by_key(|&(index, found)| (found, Reverse(index)))
         .unwrap_or((0, 0));
     let excerpt = match note.body.lines().nth(index) {
-        Some(line) if found > 0 => excerpt(line, terms),
+        Some(line) if found > 0 => excerpt(&with_text_below(&note.body, index, line), terms),
         _ => String::new(),
     };
     Some(Hit {
@@ -139,6 +139,22 @@ fn match_note(vault: &Vault, note: Note, terms: &[String]) -> Option<Hit> {
         rank: (matched, note.in_force(), score),
         note,
     })
+}
+
+/// Adds the text that follows a heading, which says little on its own.
+fn with_text_below(body: &str, index: usize, line: &str) -> String {
+    let below = body.lines().skip(index + 1).find(|l| !l.trim().is_empty());
+    match below {
+        Some(text) if is_heading(line) && !is_heading(text) => {
+            format!("{} — {}", line.trim(), text.trim())
+        }
+        _ => line.to_string(),
+    }
+}
+
+fn is_heading(line: &str) -> bool {
+    let line = line.trim_start();
+    line.starts_with('#') && line.trim_start_matches('#').starts_with(' ')
 }
 
 /// Splits into words, without case or accents.
@@ -278,6 +294,29 @@ mod tests {
             search(&[], " ?! ", &Filter::default(), 10),
             Err(Error::EmptyQuery)
         ));
+    }
+
+    #[test]
+    fn shows_the_text_under_a_matching_heading() {
+        let vault = Vault {
+            name: "Memory".into(),
+            path: PathBuf::new(),
+        };
+        for (body, expected) in [
+            (
+                "Intro\n## Decision\n\nUse Rust.\nMore.",
+                "## Decision — Use Rust.",
+            ),
+            ("## Decision\n\n## Links\nText", "## Decision"),
+            ("## Decision", "## Decision"),
+            ("#decision\nText", "#decision"),
+            ("The decision\nText", "The decision"),
+        ] {
+            let note = Note::parse("a.md".into(), body);
+            let hit = match_note(&vault, note, &["decision".into()]).unwrap();
+            assert_eq!(hit.excerpt, expected);
+            assert!(body.lines().nth(hit.line - 1).unwrap().contains("ecision"));
+        }
     }
 
     #[test]
