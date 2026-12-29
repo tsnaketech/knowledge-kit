@@ -49,10 +49,32 @@ The [plugin README](plugins/knowledge/README.md) describes each skill and the fo
 
 ## The `knowledge` program
 
-Install it with [Rust](https://rustup.rs), from the root of this repository:
+Each [release](https://github.com/tsnaketech/knowledge-kit/releases/latest) contains the program for 64-bit Windows and Linux (x86-64). Put it in a folder of your `PATH`.
+
+On Windows, in PowerShell:
+
+```powershell
+$dir = "$env:LOCALAPPDATA\Programs\knowledge"
+New-Item -ItemType Directory -Force $dir | Out-Null
+Invoke-WebRequest -UseBasicParsing https://github.com/tsnaketech/knowledge-kit/releases/latest/download/knowledge-windows-x64.exe -OutFile "$dir\knowledge.exe"
+# The first time only, then open a new terminal:
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
+```
+
+On Linux, if `~/.local/bin` is in your `PATH`:
 
 ```bash
-cargo install --path crates/knowledge
+mkdir -p ~/.local/bin
+curl -fL https://github.com/tsnaketech/knowledge-kit/releases/latest/download/knowledge-linux-x64 -o ~/.local/bin/knowledge.new
+chmod +x ~/.local/bin/knowledge.new && mv ~/.local/bin/knowledge.new ~/.local/bin/knowledge
+```
+
+To update, close the agents that use the program, then download it again. The Windows program is not signed, so Windows may show a warning.
+
+On another system, or to build it yourself, use [Rust](https://rustup.rs):
+
+```bash
+cargo install --locked --git https://github.com/tsnaketech/knowledge-kit knowledge
 ```
 
 Search from a terminal:

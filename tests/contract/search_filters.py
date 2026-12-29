@@ -85,7 +85,7 @@ class SearchFilters(program.ProgramTest):
 
 
 def found(text):
-    return sorted(re.findall(r"^\[.+?\] .*/(.+)\.md:\d+$", text, re.MULTILINE))
+    return sorted(re.findall(r"^\[.+?\] .*[/\\](.+)\.md:\d+$", text, re.MULTILINE))
 
 
 if __name__ == "__main__":
