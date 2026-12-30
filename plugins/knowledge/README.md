@@ -20,9 +20,18 @@ claude plugin marketplace add tsnaketech/knowledge-kit
 claude plugin install knowledge@knowledge-kit
 ```
 
+## Install in Codex
+
+```bash
+codex plugin marketplace add tsnaketech/knowledge-kit
+codex plugin add knowledge@knowledge-kit
+```
+
+The ChatGPT desktop app shares these settings. ChatGPT on the web does not: it cannot reach local vaults.
+
 ## Configure
 
-In `~/.claude/CLAUDE.md`:
+In `~/.claude/CLAUDE.md` for Claude Code, `~/.codex/AGENTS.md` for Codex:
 
 ```markdown
 Vault root on this machine: /path/to/knowledge
@@ -30,15 +39,22 @@ Vault root on this machine: /path/to/knowledge
 
 The French line `Racine des coffres sur cette machine : /path/to/knowledge` works too.
 
-In `~/.claude/settings.json`:
+Then allow access to that folder. For Claude Code, in `~/.claude/settings.json`:
 
 ```json
 { "permissions": { "additionalDirectories": ["/path/to/knowledge"] } }
 ```
 
+For Codex, in `~/.codex/config.toml`:
+
+```toml
+[sandbox_workspace_write]
+writable_roots = ["/path/to/knowledge"]
+```
+
 ## MCP server
 
-The plugin also starts `knowledge mcp`, which lets the agent search and read the vaults without direct access to the files. It needs the `knowledge` program on your `PATH`: see the [installation steps](../../README.md#the-knowledge-program). Without it, Claude Code reports that the `knowledge` server failed to start, and the skills keep working.
+The plugin also starts `knowledge mcp`, which lets the agent search and read the vaults without direct access to the files. It needs the `knowledge` program on your `PATH`: see the [installation steps](../../README.md#the-knowledge-program). Without it, the agent reports that the `knowledge` server failed to start, and the skills keep working.
 
 ## Expected structure
 
@@ -58,6 +74,13 @@ Bump `version` in `.claude-plugin/plugin.json` with every change, then on each m
 ```bash
 claude plugin marketplace update knowledge-kit
 claude plugin update knowledge@knowledge-kit
+```
+
+For Codex:
+
+```bash
+codex plugin marketplace upgrade knowledge-kit
+codex plugin add knowledge@knowledge-kit
 ```
 
 ## License

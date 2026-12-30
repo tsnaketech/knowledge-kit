@@ -2,13 +2,13 @@
 
 Tools that give AI agents a lasting memory in plain Markdown notes.
 
-Your notes stay in [Obsidian](https://obsidian.md) vaults organized with [Johnny.Decimal](https://johnnydecimal.com). Agents such as Claude Code read them to resume a project, and write back what the next session needs to know. This repository contains the tools only, never the notes.
+Your notes stay in [Obsidian](https://obsidian.md) vaults organized with [Johnny.Decimal](https://johnnydecimal.com). Agents such as Claude Code and Codex read them to resume a project, and write back what the next session needs to know. This repository contains the tools only, never the notes.
 
 ## What's inside
 
 | Component | Role | Status |
 |---|---|---|
-| [`plugins/knowledge`](plugins/knowledge) | Claude Code plugin with six `memory-*` skills | Available |
+| [`plugins/knowledge`](plugins/knowledge) | Plugin for Claude Code and Codex with six `memory-*` skills | Available |
 | [`templates/vaults`](templates/vaults) | Two empty Obsidian vaults, ready to copy: global memory and company | Available |
 | `knowledge search` | Search the vaults from a terminal | Available |
 | `knowledge handoff` | Show where a project stands | Available |
@@ -19,6 +19,8 @@ Your notes stay in [Obsidian](https://obsidian.md) vaults organized with [Johnny
 The command line and the MCP server are a single program. It only reads. Its code is in [`crates/knowledge`](crates/knowledge), its feature requests in [`docs/features`](docs/features).
 
 ## Quick start
+
+### Claude Code
 
 1. Install the plugin:
 
@@ -44,6 +46,40 @@ The command line and the MCP server are a single program. It only reads. Its cod
    ```
    /knowledge:memory-load my-project
    ```
+
+### Codex and the ChatGPT desktop app
+
+Codex reads the same plugin. The Codex CLI and the ChatGPT desktop app share the settings in `~/.codex`.
+
+1. Install the plugin, with the Codex CLI:
+
+   ```bash
+   codex plugin marketplace add tsnaketech/knowledge-kit
+   codex plugin add knowledge@knowledge-kit
+   ```
+
+2. Tell Codex where your vaults are, in `~/.codex/AGENTS.md`:
+
+   ```markdown
+   Vault root on this machine: /path/to/knowledge
+   ```
+
+3. Allow writing to that folder, in `~/.codex/config.toml`. If the `[sandbox_workspace_write]` section already exists, add the line to it:
+
+   ```toml
+   [sandbox_workspace_write]
+   writable_roots = ["/path/to/knowledge"]
+   ```
+
+   On Windows, use single quotes: `['C:\path\to\knowledge']`.
+
+4. Restart Codex or the app, then resume a project:
+
+   ```
+   $knowledge:memory-load my-project
+   ```
+
+ChatGPT on the web and on mobile cannot use this setup: the vaults and the `knowledge` program are on your computer.
 
 The [plugin README](plugins/knowledge/README.md) describes each skill and the folder structure your vaults need.
 
@@ -102,7 +138,7 @@ knowledge vaults
 knowledge read "My Company" "80-89 - AI/85 - Solutions/Local port already in use.md"
 ```
 
-The vault root is the one from step 2 above, then `~/knowledge`. `--root` overrides it.
+The vault root is the one from step 2 of the quick start, then `~/knowledge`. `--root` overrides it.
 
 `knowledge mcp` serves three read-only tools on standard input and output: `search`, `read_note` and `handoff`. The plugin starts it for you. For another MCP client:
 
