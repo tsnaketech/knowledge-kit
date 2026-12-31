@@ -1,0 +1,20 @@
+{
+  "name": "knowledge-kit",
+  "interface": {
+    "displayName": "knowledge-kit"
+  },
+  "plugins": [
+    {
+      "name": "knowledge",
+      "source": {
+        "source": "local",
+        "path": "./plugins/knowledge"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
